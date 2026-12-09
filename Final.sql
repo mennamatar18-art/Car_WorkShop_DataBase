@@ -4,7 +4,7 @@ CREATE DATABASE CarWorkshop
 ON PRIMARY
 (
     NAME = CarWorkshop_Primary,
-    FILENAME = 'C:\Program Files\Microsoft SQL Server\MSSQL17.MSSQLSERVER\MSSQL\DATA\CarWorkshop.mdf',
+    FILENAME = 'C:\Program Files\Microsoft SQL Server\MSSQL17.SQLEXPRESS\MSSQL\DATA\CarWorkshop.mdf',
     SIZE = 10MB,
     MAXSIZE = 100MB,
     FILEGROWTH = 5MB
@@ -13,7 +13,7 @@ ON PRIMARY
 FILEGROUP FG_CarWorkshop
 (
     NAME = CarWorkshop_Secondary,
-    FILENAME = 'C:\Program Files\Microsoft SQL Server\MSSQL17.MSSQLSERVER\MSSQL\DATA\CarWorkshop_Secondary.ndf',
+    FILENAME = 'C:\Program Files\Microsoft SQL Server\MSSQL17.SQLEXPRESS\MSSQL\DATA\CarWorkshop_Secondary.ndf',
     SIZE = 10MB,
     MAXSIZE = 100MB,
     FILEGROWTH = 5MB
@@ -22,14 +22,14 @@ FILEGROUP FG_CarWorkshop
 LOG ON
 (
     NAME = CarWorkshop_Log1,
-    FILENAME = 'C:\Program Files\Microsoft SQL Server\MSSQL17.MSSQLSERVER\MSSQL\DATA\CarWorkshop_Log1.ldf',
+    FILENAME = 'C:\Program Files\Microsoft SQL Server\MSSQL17.SQLEXPRESS\MSSQL\DATA\CarWorkshop_Log1.ldf',
     SIZE = 5MB,
     MAXSIZE = 50MB,
     FILEGROWTH = 5MB
 ),
 (
     NAME = CarWorkshop_Log2,
-    FILENAME = 'C:\Program Files\Microsoft SQL Server\MSSQL17.MSSQLSERVER\MSSQL\DATA\CarWorkshop_Log2.ldf',
+    FILENAME = 'C:\Program Files\Microsoft SQL Server\MSSQL17.SQLEXPRESS\MSSQL\DATA\CarWorkshop_Log2.ldf',
     SIZE = 5MB,
     MAXSIZE = 50MB,
     FILEGROWTH = 5MB
@@ -55,7 +55,7 @@ CREATE TABLE Customers
     last_name NVARCHAR(50) NOT NULL,
     [address] NVARCHAR(100) NOT NULL
         CONSTRAINT DF_Customers_Address DEFAULT ('N/A'),
-    email NVARCHAR(50) UNIQUE,
+    email NVARCHAR(50) UNIQUE NOT NULL
 );
 
 
@@ -83,7 +83,7 @@ CREATE TABLE Cars
     id INT IDENTITY(1,1) PRIMARY KEY ,
     plate_number NVARCHAR(10) NOT NULL,
     brand_name NVARCHAR(20) NOT NULL,
-    [model] NVARCHAR(40) ,
+    [model] NVARCHAR(40) DEFAULT ('N/A'),
     customer_id INT NOT NULL,
 
     CONSTRAINT UQ_Cars_PlateNumber
@@ -99,7 +99,7 @@ CREATE TABLE Cars
 CREATE TABLE Mechanics
 (
     id INT IDENTITY(1,1) PRIMARY KEY ,
-    name NVARCHAR(50) NOT NULL,
+    [name] NVARCHAR(50) NOT NULL,
     specialization NVARCHAR(50) ,
     date_of_birth DATE ,
     date_of_join DATE NOT NULL
@@ -114,7 +114,7 @@ CREATE TABLE Mechanics
 
 CREATE TABLE MechanicPhones
 (
-    mechanic_id INT ,
+    mechanic_id INT NOT NULL,
     phone_number NVARCHAR(20) NOT NULL,
 
     CONSTRAINT PK_Mechanic_Phones
@@ -133,7 +133,7 @@ CREATE TABLE MechanicPhones
 
 CREATE TABLE "Services" (
     id INT IDENTITY(1,1) PRIMARY KEY,
-    service_name NVARCHAR(50) NOT NULL,
+    [service_name] NVARCHAR(50) NOT NULL,
     unit_price DECIMAL(8,2) NOT NULL,
     estimated_duration INT ,
 
@@ -225,3 +225,85 @@ CREATE TABLE InvoiceParts
     CONSTRAINT CK_InvoiceParts_UnitPrice
         CHECK (unit_price > 0)
 );
+
+
+INSERT INTO Customers (first_name,middle_name,last_name,[address],email)
+VALUES 
+('nour','ahmed','ehab','new cairo-12th street','nour@gmail.com'),
+('mohab',DEFAULT,'omar',DEFAULT,'mohab12@gmail.com'),
+('nadeen','mohammed','youssef','maadi-9th street','nadeen@gmail.com'),
+('mariam','ahmed','ali',DEFAULT,'mariam45@gmail.com'),
+('ahmed','kamal','abdelghany','sheikh zayed','ahmed49@gmail.com');
+
+INSERT INTO CustomerPhones (customer_id, phone_number)
+VALUES
+(1, '01012345678'),
+(1, '01112347608'),
+(2, '01212345678'),
+(3, '01512345678'),
+(4, '01155278902'),
+(5, '01523007865');
+
+INSERT INTO Cars (plate_number,brand_name,[model],customer_id)
+VALUES 
+('7ABC123','Mercedes-Benz','A-Class',1),
+('ABD-1234','Hyundai',DEFAULT,2),
+('EFC-1244','Audi','A5',3),
+('KBR D12','BMW',DEFAULT,4),
+('AB 12345','Skoda','Octavia',5);
+
+INSERT INTO Mechanics ([name], specialization, date_of_birth, date_of_join, salary)
+VALUES 
+('omar', 'Engine Mechanic', '19920810', '20140712',22000),
+('kareem', 'Auto Electrician & Diagnostics', '19900605', '20161124', 20000),
+('saif', 'Suspension, Steering & Brakes Specialist', '19951013', '20170203', 25000),
+('ali', 'Transmission Specialist', '19951230', '20210127', 21000),
+('mahmoud', 'Auto AC & Cooling Technician', '19970901', '20240605', 18000);
+
+INSERT INTO MechanicPhones (mechanic_id, phone_number)
+VALUES
+(1, '01112345678'),
+(2, '01212780608'),
+(3, '01535000678'),
+(4, '01185278912'),
+(5, '01024367865');
+
+INSERT INTO Services (service_name, unit_price, estimated_duration)
+VALUES
+('Engine oil and filter change', 400, 45),
+('Battery testing and replacement', 2000, 30),
+('Wheel alignment and tire balancing', 500, 45),
+('Transmission fluid and filter flush/change', 1000, NULL),
+('AC leak detection and hose/seal repair', 2500, NULL);
+
+INSERT INTO Parts (part_name,unit_price,stock_quantity)
+VALUES
+('Motor oil',700,15),
+('12V car battery',1000,20),
+('Wheel balancing weights',300,17),
+('ATF/DSG fluid',800,5),
+('Rubber O-rings',1500,2);
+
+INSERT INTO Invoices (car_id, invoice_date)
+VALUES
+(1, '20260520'),
+(2, '20260522'),
+(3, '20260528'),
+(4, '20260601'),
+(5, '20260602');
+
+INSERT INTO InvoiceServices (invoice_id,service_id,mechanic_id,quantity,unit_price)
+VALUES 
+(1,1,1,3,400),
+(2,2,2,1,2000),
+(3,3,3,2,500),
+(4,4,4,1,1000),
+(5,5,5,1,2500);
+
+INSERT INTO InvoiceParts (invoice_id,part_id,quantity,unit_price)
+VALUES 
+(1,1,2,700),
+(2,2,1,1000),
+(3,3,2,300),
+(4,4,1,800),
+(5,5,2,1500);
